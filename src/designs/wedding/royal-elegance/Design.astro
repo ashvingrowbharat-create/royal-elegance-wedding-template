@@ -100,21 +100,21 @@ const toranStrip = findPhoto(['toranam-strip']);
   }
 </style>
 
-<main class="relative min-h-[100svh] w-full">
+<main class="relative min-h-dvh w-full">
 
-  <!-- Side background image -->
+  <!-- Side background image (mobile par hidden) -->
   <div
-    class="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+    class="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat max-[430px]:hidden"
     style={backgroundImage ? `background-image: url("${backgroundImage}")` : ''}
     aria-hidden="true"
   ></div>
 
   <!-- Invitation scroll track -->
-  <div class="invitation-track relative z-[1] h-[100svh] w-full bg-transparent">
+  <div class="invitation-track relative z-[1] h-dvh w-full bg-transparent">
 
     <!-- Central invitation frame -->
     <div
-      class="invitation-stage sticky top-0 mx-auto h-[100svh] min-h-[600px] w-full max-w-[430px] overflow-hidden bg-[#e9c599]"
+      class="invitation-stage sticky top-0 mx-auto h-dvh min-h-[600px] w-full max-w-[430px] overflow-hidden bg-[#e9c599]"
     >
       <!-- SCENE 1: Video + Hero + Guest -->
       <div
@@ -308,6 +308,7 @@ const toranStrip = findPhoto(['toranam-strip']);
   let revealed = false;
   let heroDone = false;
   let lastWidth = window.innerWidth;
+  let lastHeight = window.innerHeight;
 
   function clamp01(value: number) {
     return Math.max(0, Math.min(value, 1));
@@ -532,10 +533,12 @@ const toranStrip = findPhoto(['toranam-strip']);
 
   function onResize() {
     const widthChanged = window.innerWidth !== lastWidth;
+    const heightChanged = window.innerHeight !== lastHeight;
 
     lastWidth = window.innerWidth;
+    lastHeight = window.innerHeight;
 
-    if (revealed && widthChanged) {
+    if (revealed && (widthChanged || heightChanged)) {
       setTrackHeight();
     }
 

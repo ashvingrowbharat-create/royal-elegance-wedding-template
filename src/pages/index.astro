@@ -33,7 +33,7 @@ const { brideName, groomName } = weddingData.couple;
   }
 
   body {
-    min-height: 100svh;
+    min-height: 100dvh;
     background-color: #d4af5f; /* gold base */
     background-image:
       /* soft light in the centre */
@@ -42,5 +42,13 @@ const { brideName, groomName } = weddingData.couple;
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%234a1220' stroke-opacity='0.55' stroke-width='1'%3E%3Cpath d='M40 4 L76 40 L40 76 L4 40 Z'/%3E%3Cpath d='M40 14 L66 40 L40 66 L14 40 Z'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3Cellipse cx='40' cy='29' rx='3' ry='7'/%3E%3Cellipse cx='40' cy='29' rx='3' ry='7' transform='rotate(90 40 40)'/%3E%3Cellipse cx='40' cy='29' rx='3' ry='7' transform='rotate(180 40 40)'/%3E%3Cellipse cx='40' cy='29' rx='3' ry='7' transform='rotate(270 40 40)'/%3E%3C/g%3E%3Cg fill='%234a1220' fill-opacity='0.55'%3E%3Ccircle cx='40' cy='40' r='2'/%3E%3Ccircle cx='0' cy='0' r='2.5'/%3E%3Ccircle cx='80' cy='0' r='2.5'/%3E%3Ccircle cx='0' cy='80' r='2.5'/%3E%3Ccircle cx='80' cy='80' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
     background-size: auto, 80px 80px;
     background-attachment: fixed;
+  }
+
+  /* Mobile: pattern nahi, stage jevo j solid color. Toolbar area ma pan strip nahi dekhay */
+  @media (max-width: 430px) {
+    body {
+      background-image: none;
+      background-color: #e9c599;
+    }
   }
 </style>

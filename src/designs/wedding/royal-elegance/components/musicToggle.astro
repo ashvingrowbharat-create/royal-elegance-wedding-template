@@ -35,7 +35,7 @@ const iconOff = findIcon('km-audio-off');
 
 {musicSrc && iconOn && iconOff && (
   <>
-    <audio id="bg-music" src={musicSrc} loop preload="auto"></audio>
+    <audio id="bg-music" src={musicSrc} loop preload="auto" playsinline></audio>
 
     <button
       id="music-toggle"
@@ -45,7 +45,7 @@ const iconOff = findIcon('km-audio-off');
     >
       <img
         id="music-icon"
-        src={iconOn}
+        src={iconOff}
         data-on={iconOn}
         data-off={iconOff}
         alt=""
@@ -61,56 +61,63 @@ const iconOff = findIcon('km-audio-off');
   const btn = document.querySelector<HTMLButtonElement>('#music-toggle');
   const icon = document.querySelector<HTMLImageElement>('#music-icon');
 
-  // By default music ON
   let musicOn = true;
+  let started = false;
 
-  function updateIcon() {
-    if (!icon) return;
-
-    const src = musicOn ? icon.dataset.on : icon.dataset.off;
-
+  // Icon hamesha asli music state batave
+  function syncIcon() {
+    if (!icon || !music) return;
+    const src = music.paused ? icon.dataset.off : icon.dataset.on;
     if (src) icon.src = src;
   }
 
-  function startMusic() {
-    if (!music || !musicOn) return;
+  // Mobile ma fakt aa gestures thi audio allow thay chhe
+  const GESTURE_EVENTS = ['click', 'touchend', 'pointerup', 'keydown'] as const;
 
-    music.play().catch(() => {
-      // Browser block kare to next click par try thase
-    });
-  }
-
-  // Template par pehlo click/tap => music start
-  function onFirstTouch(e: Event) {
-    // Music button par click hoy to ignore karo (e toggle handle kare chhe)
+  function tryStart(e: Event) {
+    if (!music || !musicOn || !music.paused) return;
     if (btn && e.target instanceof Node && btn.contains(e.target)) return;
-
-    startMusic();
+    music.play().catch(() => {});
   }
 
-  if (music) {
-    document.addEventListener('pointerdown', onFirstTouch);
-
-    // Music chalu thai jay pachhi listener hatavi do
-    music.addEventListener(
-      'playing',
-      () => document.removeEventListener('pointerdown', onFirstTouch),
-      { once: true }
+  function removeGestureListeners() {
+    GESTURE_EVENTS.forEach((ev) =>
+      document.removeEventListener(ev, tryStart, true)
     );
   }
 
-  // Icon par click => music ON/OFF
+  if (music) {
+    GESTURE_EVENTS.forEach((ev) =>
+      document.addEventListener(ev, tryStart, { capture: true, passive: true })
+    );
+
+    music.addEventListener('playing', () => {
+      started = true;
+      removeGestureListeners();
+    });
+
+    music.addEventListener('play', syncIcon);
+    music.addEventListener('pause', syncIcon);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        music.pause();
+      } else if (started && musicOn) {
+        music.play().catch(() => {});
+      }
+    });
+
+    syncIcon();
+  }
+
   btn?.addEventListener('click', () => {
     if (!music) return;
-
-    musicOn = !musicOn;
-
-    if (musicOn) {
+    if (music.paused) {
+      musicOn = true;
       music.play().catch(() => {});
     } else {
+      musicOn = false;
       music.pause();
     }
-
-    updateIcon();
   });
 </script>
