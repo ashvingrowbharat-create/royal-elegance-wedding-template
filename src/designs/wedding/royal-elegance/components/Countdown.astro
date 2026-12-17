@@ -1,0 +1,162 @@
+---
+import { weddingData } from '../data/wedding-data';
+import venueDivider from '../assets/photos/venue-divider.webp';
+
+// weddingData.weddingDate -> e.g. "10 April 2027"
+const parsedDate = new Date(`${weddingData.weddingDate}T00:00:00`);
+const weddingTimestamp = Number.isNaN(parsedDate.getTime())
+  ? Date.parse(weddingData.weddingDate)
+  : parsedDate.getTime();
+---
+
+<section
+  class="flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#4b281d] px-5 py-12"
+  data-countdown
+  data-wedding-date={weddingTimestamp}
+>
+  <div class="mx-auto flex w-full max-w-[390px] flex-col items-center text-center">
+    <!-- Top Venue Divider -->
+    <img
+      src={venueDivider.src}
+      alt=""
+      class="mb-8 h-auto w-full max-w-[300px] object-contain"
+    />
+
+    <!-- Heading -->
+    <p
+      class="reveal-up font-['Cormorant_Garamond'] text-sm font-semibold uppercase tracking-[0.3em] text-[#b18a4e]"
+      style="--i:0"
+    >
+      The Celebration Begins In
+    </p>
+
+    <h2
+      class="reveal-up mt-3 font-['Cormorant_Garamond'] text-[42px] font-semibold leading-tight text-[#f5e5c5]"
+      style="--i:1"
+    >
+      Counting Moments
+    </h2>
+
+    <p
+      class="reveal-up mt-2 font-['Cormorant_Garamond'] text-lg italic text-[#d7bd91]"
+      style="--i:2"
+    >
+      Until we begin our forever
+    </p>
+
+    <!-- Gold Ornament -->
+    <div class="my-8 flex w-full items-center justify-center gap-3">
+      <span class="h-px flex-1 bg-[#986522]/70"></span>
+      <span class="font-['Cormorant_Garamond'] text-2xl text-[#b18a4e]">❖</span>
+      <span class="h-px flex-1 bg-[#986522]/70"></span>
+    </div>
+
+    <!-- Elegant Countdown -->
+    <div class="reveal-up grid w-full grid-cols-4 items-center" style="--i:3">
+      <div class="flex flex-col items-center">
+        <span
+          class="font-['Cormorant_Garamond'] text-[42px] font-semibold leading-none tabular-nums text-[#f5e5c5]"
+          data-countdown-value="days"
+        >00</span>
+        <span class="mt-3 font-['Noto_Serif'] text-[9px] tracking-[0.16em] text-[#d7bd91] uppercase">
+          Days
+        </span>
+      </div>
+
+      <div class="flex flex-col items-center border-l border-[#b18a4e]/50">
+        <span
+          class="font-['Cormorant_Garamond'] text-[42px] font-semibold leading-none tabular-nums text-[#f5e5c5]"
+          data-countdown-value="hours"
+        >00</span>
+        <span class="mt-3 font-['Noto_Serif'] text-[9px] tracking-[0.16em] text-[#d7bd91] uppercase">
+          Hours
+        </span>
+      </div>
+
+      <div class="flex flex-col items-center border-l border-[#b18a4e]/50">
+        <span
+          class="font-['Cormorant_Garamond'] text-[42px] font-semibold leading-none tabular-nums text-[#f5e5c5]"
+          data-countdown-value="minutes"
+        >00</span>
+        <span class="mt-3 font-['Noto_Serif'] text-[9px] tracking-[0.16em] text-[#d7bd91] uppercase">
+          Minutes
+        </span>
+      </div>
+
+      <div class="flex flex-col items-center border-l border-[#b18a4e]/50">
+        <span
+          class="font-['Cormorant_Garamond'] text-[42px] font-semibold leading-none tabular-nums text-[#f5e5c5]"
+          data-countdown-value="seconds"
+        >00</span>
+        <span class="mt-3 font-['Noto_Serif'] text-[9px] tracking-[0.16em] text-[#d7bd91] uppercase">
+          Seconds
+        </span>
+      </div>
+    </div>
+
+    <!-- Bottom Venue Divider -->
+    <img
+      src={venueDivider.src}
+      alt=""
+      class="mt-9 h-auto w-full max-w-[300px] object-contain"
+    />
+
+    <p
+      class="reveal-up mt-5 font-['Cormorant_Garamond'] text-xl italic text-[#d7bd91]"
+      style="--i:4"
+    >
+      A beautiful beginning to forever
+    </p>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((root) => {
+    const target = Number(root.dataset.weddingDate);
+
+    const daysElement = root.querySelector('[data-countdown-value="days"]');
+    const hoursElement = root.querySelector('[data-countdown-value="hours"]');
+    const minutesElement = root.querySelector('[data-countdown-value="minutes"]');
+    const secondsElement = root.querySelector('[data-countdown-value="seconds"]');
+
+    if (
+      !(daysElement instanceof HTMLElement) ||
+      !(hoursElement instanceof HTMLElement) ||
+      !(minutesElement instanceof HTMLElement) ||
+      !(secondsElement instanceof HTMLElement) ||
+      !Number.isFinite(target)
+    ) {
+      return;
+    }
+
+    const days: HTMLElement = daysElement;
+    const hours: HTMLElement = hoursElement;
+    const minutes: HTMLElement = minutesElement;
+    const seconds: HTMLElement = secondsElement;
+
+    function updateCountdown() {
+      const remaining = Math.max(0, target - Date.now());
+      const totalSeconds = Math.floor(remaining / 1000);
+
+      const d = Math.floor(totalSeconds / 86400);
+      const h = Math.floor((totalSeconds % 86400) / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+
+      days.textContent = String(d).padStart(2, '0');
+      hours.textContent = String(h).padStart(2, '0');
+      minutes.textContent = String(m).padStart(2, '0');
+      seconds.textContent = String(s).padStart(2, '0');
+    }
+
+    updateCountdown();
+
+    const timer = window.setInterval(updateCountdown, 1000);
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => window.clearInterval(timer),
+      { once: true }
+    );
+  });
+</script>

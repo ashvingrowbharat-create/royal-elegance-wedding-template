@@ -1,0 +1,288 @@
+---
+import { weddingData } from '../data/wedding-data';
+
+interface Props {
+  data?: typeof weddingData;
+}
+
+const { data = weddingData } = Astro.props;
+const { couple, copy } = data;
+
+const date = new Date(`${data.weddingDate}T00:00:00`);
+
+const formattedDate = date.toLocaleDateString('en-IN', {
+  weekday: 'long',
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+}).toUpperCase();
+
+const initials = [...couple.monogram];
+---
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Hind+Vadodara:wght@400;500;600&display=swap"
+  rel="stylesheet"
+/>
+
+<noscript>
+  <style>
+    #hero [data-rise] {
+      opacity: 1 !important;
+    }
+  </style>
+</noscript>
+
+<section
+  id="hero"
+  class="hero absolute inset-0 h-full min-h-[100svh] w-full overflow-hidden bg-transparent font-['Noto_Serif',Georgia,serif] text-[#4b281d]"
+  aria-labelledby="hero-names"
+>
+  <div
+    class="hero-content @container relative box-border flex h-full min-h-[100svh] w-full flex-col items-center justify-center px-[20px] pt-[30px] pb-[65px] text-center"
+  >
+
+    <div
+      class="ganesh flex flex-col items-center gap-[7px] mb-[22px] text-[#986522]"
+    >
+      <svg
+        data-rise
+        style="opacity:0"
+        viewBox="300 5 48 60"
+        class="h-[43px] w-auto"
+        fill="currentColor"
+        fill-rule="evenodd"
+        aria-hidden="true"
+      >
+        <path d="M318.38,40.47C317.59,42.08 317.56,49.91 324.28,49.61C329.66,49.37 333.43,46.13 335.99,45.97C340.89,45.66 343.95,50.93 339.48,53.37C336.00,55.27 329.79,54.15 326.23,53.17C328.99,55.23 336.51,56.87 340.26,55.18C344.87,53.09 345.37,47.54 340.59,44.69C335.49,41.64 331.43,45.57 327.59,46.90C320.90,49.23 319.00,47.04 318.38,40.47" />
+        <path d="M308.44,23.82C309.52,23.15 311.53,22.94 313.01,22.95C314.99,22.96 315.64,23.51 316.31,24.91C317.24,26.85 318.28,30.82 318.77,33.14C319.45,36.38 319.64,39.11 322.30,40.30C323.31,40.75 325.34,40.94 326.61,41.26C327.98,41.59 329.38,42.12 330.68,42.36C329.06,41.54 329.13,41.29 326.60,40.23C322.37,38.48 321.74,39.79 321.02,33.37C320.83,31.64 320.39,29.96 319.94,28.30C319.05,24.94 318.26,21.60 315.00,20.81C312.23,20.14 306.78,21.76 305.23,23.09C305.47,23.42 305.51,23.38 305.83,23.68L307.40,25.48C307.98,26.38 308.20,27.49 308.78,28.49C309.54,29.79 311.61,32.54 313.54,32.54C312.28,32.11 310.97,30.24 310.29,28.88C309.80,27.88 309.67,27.36 309.43,26.24C309.20,25.17 308.81,24.65 308.44,23.82" />
+        <path d="M324.62,31.73C324.72,27.22 325.65,25.79 326.23,22.35L319.26,22.36C319.57,23.95 320.22,25.84 320.67,27.42C321.90,31.73 322.14,38.17 328.02,39.18C326.14,37.23 324.52,36.05 324.62,31.73" />
+        <path d="M334.89,42.20C334.21,39.49 330.59,38.31 329.33,37.37C327.39,35.91 326.50,32.75 327.08,29.39C327.87,24.77 331.50,21.91 335.82,22.67C336.94,22.87 338.85,23.47 339.52,24.12C339.20,25.97 335.83,33.23 332.10,32.80C333.57,33.00 334.65,32.60 335.59,31.92C337.66,30.41 340.23,26.25 340.93,23.68C339.36,21.94 334.90,20.58 331.81,21.56C324.77,23.78 324.17,33.65 327.94,37.28C329.37,38.65 330.13,38.59 331.81,39.42C332.90,39.95 334.50,41.30 334.89,42.20" />
+        <path d="M311.83,38.17C311.27,39.15 311.02,40.40 309.77,40.68C308.46,40.98 307.03,40.30 306.61,39.44C305.71,37.63 307.60,34.10 309.90,34.92C309.58,33.99 308.61,33.72 307.44,34.05C304.74,34.83 303.07,38.47 304.68,40.93C307.07,44.60 313.58,42.59 311.83,38.17" />
+        <path d="M316.68,52.77C314.98,52.30 312.67,52.00 311.05,49.93C308.18,46.24 311.90,45.38 312.27,44.50C308.12,44.25 306.66,47.80 308.81,51.00C310.19,53.06 314.07,54.85 317.09,52.94Z" />
+        <path d="M329.15,20.18C329.57,20.01 329.76,19.27 329.46,18.79C329.12,18.25 322.91,18.49 321.93,18.50C317.17,18.52 315.57,17.83 316.07,20.06C316.86,20.44 328.91,20.27 329.15,20.18" />
+        <path d="M317.35,16.56C319.08,16.86 325.80,16.71 328.08,16.70C328.78,16.70 329.07,16.51 329.05,15.77C329.03,14.65 328.19,14.90 325.88,14.93L318.56,14.92C317.19,14.91 317.03,15.27 317.35,16.56" />
+        <path d="M322.81,7.54C322.19,7.99 321.34,9.97 321.21,10.67C320.94,12.07 321.57,13.78 322.81,13.75C324.80,13.71 324.95,9.93 322.81,7.54" />
+        <path d="M322.96,55.87C321.43,57.84 323.44,61.78 324.86,62.41C326.34,60.41 324.36,56.54 322.96,55.87" />
+        <path d="M318.18,57.16C321.67,58.27 323.22,52.49 319.83,51.92C319.95,53.27 320.41,53.69 319.72,55.13C319.25,56.09 318.47,56.51 318.18,57.16" />
+        <path d="M327.14,61.02C330.10,59.87 327.83,53.72 324.72,55.44C327.01,57.02 327.27,57.84 327.14,61.02" />
+        <path d="M337.57,40.19C338.16,43.93 344.18,43.34 343.66,40.16C343.02,40.76 342.07,41.41 340.69,41.33C339.39,41.25 338.58,40.58 337.57,40.19" />
+        <path d="M339.28,38.02C339.70,39.75 342.81,39.36 342.37,37.21C341.98,35.28 338.73,35.78 339.28,38.02" />
+      </svg>
+
+      <p
+        data-rise
+        style="opacity:0"
+        class="m-0 font-['Hind_Vadodara',sans-serif] text-[15px] font-semibold leading-[1.7] text-[#651b24]"
+        lang="gu"
+      >
+        {copy.invocation}
+      </p>
+    </div>
+
+    <div
+      data-rise
+      style="opacity:0"
+      class="monogram relative mb-[23px] grid aspect-square w-[91px] place-items-center text-[#b18a4e]"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="255 378 138 139"
+        class="absolute inset-0 h-full w-full overflow-visible"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1"
+      >
+        <path d="M366.42,497.68L344.31,501.60L324.23,513.04L304.78,501.83L282.04,497.68L274.34,476.60L259.59,458.80L267.25,437.70L267.39,414.59L286.82,403.35L301.78,385.73L323.89,389.61L346.68,385.73L361.12,402.91L381.07,414.59L381.09,437.03L388.86,458.80L374.45,476.01Z" vector-effect="non-scaling-stroke" />
+        <path d="M354.39,505.98L331.97,504.79L309.82,511.39L293.41,496.07L272.20,486.88L269.48,464.60L259.14,443.92L271.37,425.10L276.74,402.62L298.21,396.07L316.77,382.30L337.43,391.08L360.50,392.46L370.68,412.47L387.47,428.36L382.41,450.23L385.05,473.19L367.12,486.69Z" vector-effect="non-scaling-stroke" />
+      </svg>
+
+      <span
+        class="relative font-['Cormorant_Garamond',Georgia,serif] text-[34px] leading-none font-semibold italic text-[#651b24]"
+      >
+        {initials.map((letter, i) => (
+          <span
+            class:list={[
+              'inline-block',
+              i > 0 && 'ml-[-0.18em] translate-y-[0.08em]',
+            ]}
+          >
+            {letter}
+          </span>
+        ))}
+      </span>
+    </div>
+
+    <p
+      data-rise
+      style="opacity:0"
+      class="mb-[17px] mt-0 font-['Noto_Serif',Georgia,serif] text-[11.5px] font-bold leading-[2] tracking-[1.8px] text-[#986522] [@media(max-height:650px)]:mb-[10px]"
+    >
+      TOGETHER WITH THEIR<br />FAMILIES
+    </p>
+
+    <h1
+      id="hero-names"
+      data-rise
+      style="opacity:0"
+      class="m-0 flex flex-col items-center font-['Cormorant_Garamond',Georgia,serif] text-[clamp(3.1rem,15cqw,4.8rem)] leading-[1.05] font-semibold tracking-normal text-[#651b24] [@media(max-height:650px)]:text-[clamp(2.7rem,13cqw,3.6rem)]"
+    >
+      <span class="whitespace-nowrap">{couple.brideName}</span>
+      <span
+        class="my-[5px] mb-[7px] font-['Cormorant_Garamond',Georgia,serif] text-[0.65em] leading-none font-semibold italic text-[#986522]"
+      >
+        &amp;
+      </span>
+      <span class="whitespace-nowrap">{couple.groomName}</span>
+    </h1>
+
+    <div
+      data-rise
+      style="opacity:0"
+      class="mt-[24px] flex items-center justify-center gap-[10px] [@media(max-height:650px)]:mt-[13px]"
+      aria-hidden="true"
+    >
+      <span class="h-px w-[35px] bg-[#b18a4e]"></span>
+      <span class="text-[13px] text-[#986522]">✦</span>
+      <span class="h-px w-[35px] bg-[#b18a4e]"></span>
+    </div>
+
+    <p
+      data-rise
+      style="opacity:0"
+      class="mt-[17px] mb-0 font-['Noto_Serif',Georgia,serif] text-[14px] leading-[1.9] font-bold tracking-[1.5px] text-[#4b281d] [@media(max-height:650px)]:mt-[10px]"
+    >
+      <time datetime={data.weddingDate}>{formattedDate}</time>
+    </p>
+
+    <a
+      href="#details"
+      data-rise
+      style="opacity:0"
+      class="absolute bottom-[28px] flex flex-col items-center gap-[7px] font-['Noto_Serif',Georgia,serif] text-[10px] font-semibold tracking-[2px] text-[#986522] no-underline [@media(max-height:650px)]:bottom-[12px]"
+    >
+      <span>{copy.hero.scroll}</span>
+      <span
+        class="scroll-arrow text-[19px] leading-none"
+      >
+        ↓
+      </span>
+    </a>
+
+  </div>
+</section>
+<script>
+  // ===== Speed controls =====
+  // START_DELAY   : hero dekhay pachhi ketla ms pachhi shuru thay
+  // STAGGER       : ek vastu chalu thaya pachhi biji ketla ms pachhi chalu thay (moto = slow)
+  // RISE_TIME     : dareka vastu ne upar aavta ketla ms lage (moto = slow)
+  // RISE_DISTANCE : niche thi ketla px thi aave
+  const START_DELAY = 300;
+  const STAGGER = 400;
+  const RISE_TIME = 1000;
+  const RISE_DISTANCE = 24;
+
+  // Design.astro ne khabar pade ke hero puru thayu (scroll unlock mate)
+  function announceDone() {
+    (window as any).__heroDone = true;
+    window.dispatchEvent(new CustomEvent('hero:done'));
+  }
+
+  function startArrowBounce(hero: HTMLElement) {
+    const scrollArrow = hero.querySelector<HTMLElement>('.scroll-arrow');
+
+    scrollArrow?.animate(
+      [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(5px)' },
+        { transform: 'translateY(0)' },
+      ],
+      {
+        duration: 1500,
+        easing: 'ease-in-out',
+        iterations: Infinity,
+      }
+    );
+  }
+
+  function showEverything(hero: HTMLElement) {
+    hero.querySelectorAll<HTMLElement>('[data-rise]').forEach((el) => {
+      el.style.opacity = '1';
+    });
+
+    startArrowBounce(hero);
+    announceDone();
+  }
+
+  function play(hero: HTMLElement) {
+    const items = Array.from(
+      hero.querySelectorAll<HTMLElement>('[data-rise]')
+    );
+
+    const animations = items.map((el, i) =>
+      el.animate(
+        [
+          { opacity: 0, transform: `translateY(${RISE_DISTANCE}px)` },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        {
+          duration: RISE_TIME,
+          delay: START_DELAY + i * STAGGER,
+          easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
+          fill: 'both',
+        }
+      )
+    );
+
+    const last = animations[animations.length - 1];
+
+    if (last) {
+      last.finished
+        .then(() => {
+          startArrowBounce(hero);
+          announceDone();
+        })
+        .catch(() => announceDone());
+    } else {
+      announceDone();
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('#hero').forEach((hero) => {
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (reducedMotion) {
+      showEverything(hero);
+      return;
+    }
+
+    let started = false;
+
+    const start = () => {
+      if (started) return;
+      started = true;
+      play(hero);
+    };
+
+    // Hero jyare screen par dekhay (video puro thaya pachhi) tyare j shuru
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            start();
+          }
+        },
+        { threshold: 0.3 }
+      );
+
+      observer.observe(hero);
+    } else {
+      start();
+    }
+  });
+</script>

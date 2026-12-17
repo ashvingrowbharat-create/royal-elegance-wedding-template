@@ -1,0 +1,90 @@
+---
+import railTop from '../assets/photos/rail-top.png';
+import railBottom from '../assets/photos/rail-bottom.png';
+import railLeft from '../assets/photos/rail-left.png';
+import railRight from '../assets/photos/rail-right.png';
+
+import cornerTL from '../assets/photos/corner-tl.png';
+import cornerTR from '../assets/photos/corner-tr.png';
+import cornerBL from '../assets/photos/corner-bl.png';
+import cornerBR from '../assets/photos/corner-br.png';
+---
+
+<div
+  class="wedding-border pointer-events-none absolute inset-0 z-20 transition-opacity duration-150"
+  aria-hidden="true"
+  style="--b: 28px;"
+>
+  <!-- Top & Bottom rails: x-direction ma repeat -->
+  <div
+    class="border-rail-top"
+    style={`background-image:url(${railTop.src})`}
+  >
+  </div>
+  <div
+    class="border-rail-bottom"
+    style={`background-image:url(${railBottom.src})`}
+  >
+  </div>
+
+  <!-- Left & Right rails: y-direction ma repeat -->
+  <div
+    class="border-rail-left"
+    style={`background-image:url(${railLeft.src})`}
+  >
+  </div>
+  <div
+    class="border-rail-right"
+    style={`background-image:url(${railRight.src})`}
+  >
+  </div>
+
+  <!-- Corners -->
+  <img src={cornerTL.src} alt="" class="border-corner border-corner-tl" draggable="false" />
+  <img src={cornerTR.src} alt="" class="border-corner border-corner-tr" draggable="false" />
+  <img src={cornerBL.src} alt="" class="border-corner border-corner-bl" draggable="false" />
+  <img src={cornerBR.src} alt="" class="border-corner border-corner-br" draggable="false" />
+</div>
+
+<style>
+  .wedding-border > div,
+  .wedding-border > img {
+    position: absolute;
+    user-select: none;
+  }
+
+  /* Rails */
+  .border-rail-top,
+  .border-rail-bottom {
+    left: var(--b);
+    right: var(--b);
+    height: var(--b);
+    background-size: auto 100%;       /* height fix, width auto (no stretch) */
+    background-repeat: round no-repeat; /* adha elephants cut na thay */
+  }
+  .border-rail-top { top: 0; }
+  .border-rail-bottom { bottom: 0; }
+
+  .border-rail-left,
+  .border-rail-right {
+    top: var(--b);
+    bottom: var(--b);
+    width: var(--b);
+    background-size: 100% auto;
+    background-repeat: no-repeat round;
+  }
+  .border-rail-left { left: 0; }
+  .border-rail-right { right: 0; }
+
+  /* Corners */
+  .border-corner {
+    width: var(--b);
+    height: var(--b);
+    z-index: 10;
+    object-fit: contain;
+  }
+  .border-corner-tl { top: 0; left: 0; }
+  .border-corner-tr { top: 0; right: 0; }
+  .border-corner-bl { bottom: 0; left: 0; }
+  .border-corner-br { bottom: 0; right: 0; }
+</style>

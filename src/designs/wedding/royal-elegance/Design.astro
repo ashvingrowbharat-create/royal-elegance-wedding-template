@@ -1,0 +1,558 @@
+---
+import '../../../style/global.css';
+
+import EnvelopeOpening from './components/EnvelopeOpening.astro';
+import Hero from './components/Hero.astro';
+import GuestInvitation from './components/GuestInvitation.astro';
+import ScratchDate from './components/date.astro';
+import Countdown from './components/Countdown.astro';
+import EventCard from './components/EventCard.astro';
+import PhotoStack from './components/PhotoStack.astro';
+import WeddingBorder from './components/WeddingBorder.astro';
+import ThankYouFooter from './components/footer.astro';
+import MusicToggle from './components/musicToggle.astro';
+
+import { weddingData } from './data/wedding-data';
+import { eventsData } from './data/events-data';
+
+const backgroundFiles = import.meta.glob(
+  './assets/photos/background.{png,jpg,jpeg,webp,avif}',
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }
+);
+
+const backgroundImage = Object.values(backgroundFiles)[0] as string | undefined;
+
+const floralFiles = import.meta.glob(
+  './assets/photos/floral-divider.webp',
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }
+);
+
+const floralDivider = Object.values(floralFiles)[0] as string | undefined;
+
+// Event and gallery photos
+const photoFiles = import.meta.glob(
+  './assets/photos/*.{png,jpg,jpeg,webp,avif}',
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }
+) as Record<string, string>;
+
+function findPhoto(keys: string[]) {
+  const entry = Object.entries(photoFiles).find(([path]) => {
+    const name = path.split('/').pop()!.split('.')[0].toLowerCase();
+    return keys.includes(name);
+  });
+
+  return entry?.[1];
+}
+
+// Event images
+const events = eventsData.map((e) => ({
+  ...e,
+  image: findPhoto(e.imageKeys),
+}));
+
+// Gallery images: gallery-1, gallery-2, gallery-3...
+const galleryPhotos: string[] = Object.entries(photoFiles)
+  .filter(([path]) =>
+    path.split('/').pop()!.toLowerCase().startsWith('gallery')
+  )
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([, url]) => url);
+
+// Gallery ni upar toran strip
+const toranStrip = findPhoto(['toranam-strip']);
+---
+
+<style is:global>
+  /* Text reveal: 24px niche thi upar, 0.5s */
+  .reveal-up {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition:
+      opacity 0.5s ease-out,
+      transform 0.5s ease-out;
+    transition-delay: calc(var(--i, 0) * 90ms);
+    will-change: opacity, transform;
+  }
+
+  .is-in .reveal-up {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-up {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<main class="relative min-h-[100svh] w-full">
+
+  <!-- Side background image -->
+  <div
+    class="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+    style={backgroundImage ? `background-image: url("${backgroundImage}")` : ''}
+    aria-hidden="true"
+  ></div>
+
+  <!-- Invitation scroll track -->
+  <div class="invitation-track relative z-[1] h-[100svh] w-full bg-transparent">
+
+    <!-- Central invitation frame -->
+    <div
+      class="invitation-stage sticky top-0 mx-auto h-[100svh] min-h-[600px] w-full max-w-[430px] overflow-hidden bg-[#e9c599]"
+    >
+      <!-- SCENE 1: Video + Hero + Guest -->
+      <div
+        id="invitation-scene"
+        class="absolute inset-0 z-[5] h-full w-full [will-change:transform]"
+      >
+
+        <!-- Video entrance -->
+        <div
+          id="invitation-video-wrap"
+          class="pointer-events-none absolute inset-0 z-[2] h-full w-full [&_.entrance]:h-full [&_.entrance]:w-full [&_.intro-video]:pointer-events-auto"
+        >
+          <EnvelopeOpening />
+        </div>
+
+        <!-- Invitation content -->
+        <div class="pointer-events-none absolute inset-0 z-[5] h-full w-full">
+
+          <!-- Hero -->
+          <div
+            id="invitation-hero"
+            class="absolute inset-0 h-full w-full overflow-hidden [will-change:transform,opacity]"
+            hidden
+          >
+            <Hero data={weddingData} />
+          </div>
+
+          <!-- Guest invitation -->
+          <div
+            id="invitation-guest"
+            class="absolute inset-0 h-full w-full overflow-hidden opacity-0 [will-change:transform,opacity]"
+            hidden
+          >
+            <GuestInvitation data={weddingData} />
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SCENE 2: Scratch Date -->
+      <div
+        id="invitation-date"
+        class="pointer-events-none absolute inset-0 z-[6] h-full w-full overflow-hidden bg-[#fdeeb8] [will-change:transform]"
+        hidden
+      >
+        {floralDivider && (
+          <img
+            class="pointer-events-none absolute left-0 top-0 z-[1] block h-auto w-[105%] max-h-none translate-x-[-3%] object-contain object-top"
+            src={floralDivider}
+            alt=""
+          />
+        )}
+
+        <div class="relative z-[2] h-full w-full">
+          <ScratchDate />
+        </div>
+      </div>
+
+      <!-- SCENE 3: Countdown -->
+      <div
+        id="invitation-countdown"
+        class="pointer-events-none absolute inset-0 z-[7] h-full w-full overflow-hidden [will-change:transform]"
+        hidden
+      >
+        <Countdown />
+      </div>
+
+      <!-- SCENES 4+: Events -->
+      {events.map((e, i) => (
+        <div
+          class="event-scene pointer-events-none absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#e9c599] [will-change:transform]"
+          style={`z-index:${8 + i}`}
+          hidden
+        >
+          {/* "Celebration" heading: fakt pehla event ma */}
+          {i === 0 && (
+            <div class="relative z-[20] flex shrink-0 flex-col items-center gap-2 px-10 pt-16 text-center">
+              <h2
+                class="reveal-up font-['Cormorant_Garamond',Georgia,serif] text-3xl font-semibold uppercase tracking-[0.12em] text-[#6b1038]"
+                style="--i:0"
+              >
+                Celebration
+              </h2>
+              <div class="reveal-up h-px w-16 bg-[#c9a24a]" style="--i:1"></div>
+            </div>
+          )}
+
+          <div class="relative min-h-0 flex-1">
+            <EventCard
+              title={e.title}
+              subtitle={e.subtitle}
+              date={e.date}
+              time={e.time}
+              mapLink={e.mapLink}
+              image={e.image}
+              icon={e.icon}
+              showDivider={i !== events.length - 1}
+            />
+          </div>
+        </div>
+      ))}
+
+      <!-- ONE SHARED BORDER -->
+      <div
+        id="invitation-border"
+        class="pointer-events-none absolute inset-0 h-full w-full [will-change:transform]"
+        style={`z-index:${8 + events.length}`}
+        aria-hidden="true"
+        hidden
+      >
+        <WeddingBorder />
+      </div>
+
+      <!-- GALLERY: NO BORDER -->
+      {galleryPhotos.length > 0 && (
+        <div
+          id="invitation-gallery"
+          class="pointer-events-none absolute inset-0 h-full w-full overflow-hidden bg-[#e9c599] [will-change:transform]"
+          style={`z-index:${9 + events.length}`}
+          hidden
+        >
+          {toranStrip && (
+            <img
+              src={toranStrip}
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute left-0 top-0 z-[5] block h-[14%] w-full select-none object-fill"
+              draggable="false"
+            />
+          )}
+          <PhotoStack images={galleryPhotos} />
+        </div>
+      )}
+
+      <!-- FINAL SCENE: THANK YOU FOOTER -->
+      <div
+        id="invitation-thankyou"
+        class="pointer-events-none absolute inset-0 h-full w-full overflow-hidden bg-[#e9c599] [will-change:transform]"
+        style={`z-index:${10 + events.length}`}
+        hidden
+      >
+        <ThankYouFooter />
+      </div>
+
+      <!-- BACKGROUND MUSIC + TOGGLE -->
+      <MusicToggle />
+    </div>
+  </div>
+</main>
+
+<script>
+  const track = document.querySelector<HTMLElement>('.invitation-track');
+  const stage = track?.querySelector<HTMLElement>('.invitation-stage');
+
+  const video = stage?.querySelector<HTMLVideoElement>('video');
+  const videoWrap = stage?.querySelector<HTMLElement>('#invitation-video-wrap');
+
+  const scene = stage?.querySelector<HTMLElement>('#invitation-scene');
+  const hero = stage?.querySelector<HTMLElement>('#invitation-hero');
+  const guest = stage?.querySelector<HTMLElement>('#invitation-guest');
+  const date = stage?.querySelector<HTMLElement>('#invitation-date');
+  const countdown = stage?.querySelector<HTMLElement>('#invitation-countdown');
+  const gallery = stage?.querySelector<HTMLElement>('#invitation-gallery');
+  const borderLayer = stage?.querySelector<HTMLElement>('#invitation-border');
+  const thankYou = stage?.querySelector<HTMLElement>('#invitation-thankyou');
+
+  const eventScenes = Array.from(
+    stage?.querySelectorAll<HTMLElement>('.event-scene') ?? []
+  );
+
+  // Countdown pachhi events start thay
+  const EVENTS_START = 3.8;
+
+  // Gallery starts after all events
+  const GALLERY_START = EVENTS_START + eventScenes.length;
+
+  // Thank You starts after Gallery
+  const THANK_YOU_START =
+    GALLERY_START + (gallery ? 1 : 0);
+
+  // Total scroll distance
+  const SCROLL_SCREENS = THANK_YOU_START + 1;
+
+  // Scroll speed
+  const SLOW_FROM = 1.8;
+  const SCROLL_SLOWDOWN = 2;
+
+  // Hero animation complete thay tya sudhi scroll lock
+  const SCROLL_UNLOCK_FALLBACK = 20000;
+
+  let revealed = false;
+  let heroDone = false;
+  let lastWidth = window.innerWidth;
+
+  function clamp01(value: number) {
+    return Math.max(0, Math.min(value, 1));
+  }
+
+  // Pixel-perfect scene movement
+  function setY(el: HTMLElement, y: number) {
+    el.style.transform = `translate3d(0, ${Math.round(y)}px, 0)`;
+  }
+
+  // Scene screen par aave tyare "is-in" class lagave (text reveal mate)
+  // 0.4 thi vadhe => text aave, 0.05 thi ochhu => reset (pachha scroll kare to pharithi aave)
+  function setIn(el: HTMLElement | null | undefined, progress: number) {
+    if (!el) return;
+
+    if (progress > 0.4) {
+      el.classList.add('is-in');
+    } else if (progress < 0.05) {
+      el.classList.remove('is-in');
+    }
+  }
+
+  // Real scroll ne scene progress ma convert kare
+  function toSceneProgress(rawS: number) {
+    if (rawS <= SLOW_FROM) return rawS;
+
+    return SLOW_FROM + (rawS - SLOW_FROM) / SCROLL_SLOWDOWN;
+  }
+
+  function setTrackHeight() {
+    if (!track || !stage) return;
+
+    const extraScreens =
+      SLOW_FROM + (SCROLL_SCREENS - SLOW_FROM) * SCROLL_SLOWDOWN;
+
+    track.style.height = `${stage.clientHeight * (1 + extraScreens)}px`;
+  }
+
+  function lockScroll() {
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function unlockScroll() {
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }
+
+  function onHeroDone() {
+    if (heroDone) return;
+
+    heroDone = true;
+    unlockScroll();
+  }
+
+  window.addEventListener('hero:done', onHeroDone);
+
+  function reveal() {
+    if (revealed) return;
+
+    revealed = true;
+
+    if (videoWrap) {
+      videoWrap.classList.add('pointer-events-none');
+
+      const introVideo = videoWrap.querySelector<HTMLElement>('.intro-video');
+
+      if (introVideo) {
+        introVideo.style.pointerEvents = 'none';
+      }
+    }
+
+    if (hero) hero.hidden = false;
+    if (guest) guest.hidden = false;
+    if (date) date.hidden = false;
+    if (countdown) countdown.hidden = false;
+    if (gallery) gallery.hidden = false;
+    if (borderLayer) borderLayer.hidden = false;
+    if (thankYou) thankYou.hidden = false;
+
+    eventScenes.forEach((el) => {
+      el.hidden = false;
+    });
+
+    // Hero text puru aave tya sudhi scroll band
+    if ((window as any).__heroDone) {
+      heroDone = true;
+    } else {
+      lockScroll();
+      window.setTimeout(onHeroDone, SCROLL_UNLOCK_FALLBACK);
+    }
+
+    setTrackHeight();
+    updateScroll();
+  }
+
+  function updateScroll() {
+    if (
+      !revealed ||
+      !track ||
+      !stage ||
+      !scene ||
+      !hero ||
+      !guest ||
+      !date ||
+      !countdown
+    ) {
+      return;
+    }
+
+    const h = stage.clientHeight;
+    const rect = track.getBoundingClientRect();
+
+    const rawS = Math.max(0, -rect.top) / h;
+    const s = toSceneProgress(rawS);
+
+    // 1. Hero moves up and fades out
+    const heroOut = clamp01(s / 0.6);
+
+    hero.style.transform =
+      `translate3d(0, -${heroOut * h * 0.25}px, 0)`;
+
+    hero.style.opacity = String(1 - heroOut);
+
+    // 2. Guest enters from bottom
+    const guestIn = clamp01((s - 0.5) / 0.8);
+
+    guest.style.transform =
+      `translate3d(0, ${(1 - guestIn) * h * 0.25}px, 0)`;
+
+    guest.style.opacity = String(guestIn);
+
+    // 3. Hero + Guest scene moves up
+    const sceneOut = clamp01((s - 1.8) / 1.0);
+
+    setY(scene, -sceneOut * h);
+
+    // 4. Date enters from bottom
+    const dateIn = clamp01((s - 1.8) / 1.0);
+
+    // 5. Date moves up
+    const dateOut = clamp01((s - 2.8) / 1.0);
+
+    const dateMove = (1 - dateIn) * h - dateOut * h;
+
+    setY(date, dateMove);
+    setIn(date, dateIn);
+
+    date.style.pointerEvents =
+      dateIn > 0.9 && dateOut < 0.25 ? 'auto' : 'none';
+
+    // 6. Countdown enters and moves up
+    const countdownIn = dateOut;
+
+    const countdownOut = clamp01((s - EVENTS_START) / 1.0);
+
+    const countdownMove =
+      (1 - countdownIn) * h - countdownOut * h;
+
+    setY(countdown, countdownMove);
+    setIn(countdown, countdownIn);
+
+    countdown.style.pointerEvents =
+      countdownIn > 0.9 && countdownOut < 0.25 ? 'auto' : 'none';
+
+    // Gallery enters after all events
+    const galleryIn = gallery
+      ? clamp01((s - GALLERY_START) / 1.0)
+      : 0;
+
+    // Thank You enters after Gallery
+    const thankYouIn = clamp01(
+      (s - THANK_YOU_START) / 1.0
+    );
+
+    // 7. Events enter one after another
+    const eventIn = eventScenes.map((_, i) =>
+      clamp01((s - (EVENTS_START + i)) / 1.0)
+    );
+
+    eventScenes.forEach((el, i) => {
+      const inProgress = eventIn[i];
+
+      const outProgress = eventIn[i + 1] ?? galleryIn;
+
+      const move =
+        (1 - inProgress) * h - outProgress * h;
+
+      setY(el, move);
+      setIn(el, inProgress);
+
+      el.style.pointerEvents =
+        inProgress > 0.9 && outProgress < 0.25 ? 'auto' : 'none';
+    });
+
+    // 8. Shared border
+    if (borderLayer) {
+      setY(borderLayer, (1 - dateIn) * h - galleryIn * h);
+    }
+
+    // 9. Gallery enters and moves up when Thank You enters
+    if (gallery) {
+      const galleryMove =
+        (1 - galleryIn) * h - thankYouIn * h;
+
+      setY(gallery, galleryMove);
+      setIn(gallery, galleryIn);
+
+      gallery.style.pointerEvents =
+        galleryIn > 0.9 && thankYouIn < 0.25 ? 'auto' : 'none';
+    }
+
+    // 10. Final Thank You scene
+    if (thankYou) {
+      setY(thankYou, (1 - thankYouIn) * h);
+      setIn(thankYou, thankYouIn);
+
+      thankYou.style.pointerEvents =
+        thankYouIn > 0.9 ? 'auto' : 'none';
+    }
+  }
+
+  function onResize() {
+    const widthChanged = window.innerWidth !== lastWidth;
+
+    lastWidth = window.innerWidth;
+
+    if (revealed && widthChanged) {
+      setTrackHeight();
+    }
+
+    updateScroll();
+  }
+
+  if (video) {
+    if (video.ended) {
+      reveal();
+    } else {
+      video.addEventListener('ended', reveal, { once: true });
+      video.addEventListener('error', reveal, { once: true });
+    }
+  } else {
+    reveal();
+  }
+
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  window.addEventListener('resize', onResize);
+</script>

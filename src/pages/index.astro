@@ -1,0 +1,46 @@
+---
+import Design from '../designs/wedding/royal-elegance/Design.astro';
+import { weddingData } from '../designs/wedding/royal-elegance/data/wedding-data';
+
+const { brideName, groomName } = weddingData.couple;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{brideName} &amp; {groomName} | Wedding Invitation</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+   <link
+   href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Hind+Vadodara:wght@400;500&family=Outfit:wght@400;500&family=Playfair+Display:ital,wght@1,400;1,500&display=swap"
+   rel="stylesheet"
+  />
+  </head>
+
+  <body>
+    <Design />
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: #d4af5f; /* gold base */
+    background-image:
+      /* soft light in the centre */
+      radial-gradient(ellipse at 50% 40%, rgba(255, 238, 190, 0.55), transparent 70%),
+      /* burgundy mandala pattern */
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%234a1220' stroke-opacity='0.55' stroke-width='1'%3E%3Cpath d='M40 4 L76 40 L40 76 L4 40 Z'/%3E%3Cpath d='M40 14 L66 40 L40 66 L14 40 Z'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3Cellipse cx='40' cy='29' rx='3' ry='7'/%3E%3Cellipse cx='40' cy='29' rx='3' ry='7' transform='rotate(90 40 40)'/%3E%3Cellipse cx='40' cy='29' rx='3' ry='7' transform='rotate(180 40 40)'/%3E%3Cellipse cx='40' cy='29' rx='3' ry='7' transform='rotate(270 40 40)'/%3E%3C/g%3E%3Cg fill='%234a1220' fill-opacity='0.55'%3E%3Ccircle cx='40' cy='40' r='2'/%3E%3Ccircle cx='0' cy='0' r='2.5'/%3E%3Ccircle cx='80' cy='0' r='2.5'/%3E%3Ccircle cx='0' cy='80' r='2.5'/%3E%3Ccircle cx='80' cy='80' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, 80px 80px;
+    background-attachment: fixed;
+  }
+</style>

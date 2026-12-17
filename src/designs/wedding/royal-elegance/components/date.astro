@@ -1,0 +1,336 @@
+---
+import { weddingData } from '../data/wedding-data';
+import scratchFrame from '../assets/photos/scratch-frame.webp';
+import venueDivider from '../assets/photos/venue-divider.webp';
+
+const weddingDay = new Date(`${weddingData.weddingDate}T00:00:00`);
+
+const formattedDate = weddingDay.toLocaleDateString('en-IN', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+});
+
+const weekday = weddingDay.toLocaleDateString('en-IN', {
+  weekday: 'long',
+}).toUpperCase();
+---
+
+<section
+  data-scratch-date
+  class="relative flex min-h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-[#e9c599] px-4 py-5 text-center"
+>
+  <!-- Heading -->
+  <h2
+    class="reveal-up m-0 font-['Cormorant_Garamond',Georgia,serif] text-[clamp(2.3rem,10vw,3.3rem)] leading-[0.95] font-semibold text-[#4b281d]"
+    style="--i:0"
+  >
+    Our Forever
+    <br />
+    Begins
+  </h2>
+
+  <!-- Top Venue Divider (same size as other scenes) -->
+  <img
+    src={venueDivider.src}
+    alt=""
+    aria-hidden="true"
+    class="h-auto w-[70%] max-w-[250px] object-contain"
+  />
+
+  <!-- Scratch Frame -->
+  <div
+    class="relative mx-auto w-[min(88%,380px)]"
+    data-scratch-frame
+  >
+    <!-- Date Content (niche, frame ni andar) -->
+    <div
+      class="absolute inset-[22%_13%_20%_13%] z-0 flex flex-col items-center justify-center text-center"
+    >
+      <p
+        class="mb-1.5 font-['Noto_Serif',Georgia,serif] text-[9px] font-bold tracking-[2px] text-[#986522]"
+      >
+        SAVE THE DATE
+      </p>
+
+      <p
+        class="m-0 max-w-full font-['Cormorant_Garamond',Georgia,serif] text-[clamp(1.45rem,7vw,2.2rem)] leading-[1.1] font-semibold text-[#651b24]"
+      >
+        {formattedDate}
+      </p>
+
+      <span class="my-2 h-px w-[35px] bg-[#b18a4e]"></span>
+
+      <p
+        class="m-0 font-['Noto_Serif',Georgia,serif] text-[10px] font-bold tracking-[1.5px] text-[#4b281d]"
+      >
+        {weekday}
+      </p>
+    </div>
+
+    <!-- Scratch Canvas -->
+    <canvas
+      data-scratch-canvas
+      class="absolute inset-[15%_9.5%_15.5%_9.5%] z-10 h-[69.5%] w-[81%] touch-none cursor-pointer select-none"
+      aria-label="Scratch here to reveal the wedding date"
+    ></canvas>
+
+    <!-- Frame image -->
+    <img
+      src={scratchFrame.src}
+      alt=""
+      aria-hidden="true"
+      class="pointer-events-none relative z-20 block h-auto w-full select-none"
+      draggable="false"
+    />
+  </div>
+
+  <!-- Instruction -->
+  <p
+    class="reveal-up m-0 font-['Cormorant_Garamond',Georgia,serif] text-[16px] font-semibold italic tracking-wide text-[#651b24]"
+    style="--i:1"
+  >
+    Scratch to reveal our special day
+  </p>
+
+  <!-- Bottom Venue Divider -->
+  <img
+    src={venueDivider.src}
+    alt=""
+    aria-hidden="true"
+    class="h-auto w-[70%] max-w-[250px] object-contain"
+  />
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-scratch-date]').forEach((root) => {
+    const canvas = root.querySelector<HTMLCanvasElement>(
+      '[data-scratch-canvas]'
+    );
+
+    const frame = root.querySelector<HTMLElement>(
+      '[data-scratch-frame]'
+    );
+
+    if (!canvas || !frame) return;
+
+    const context = canvas.getContext('2d');
+
+    if (!context) return;
+
+    const ctx = context;
+
+    let isDrawing = false;
+    let ready = false;
+    let revealed = false;
+
+    let lastX = 0;
+    let lastY = 0;
+
+    const scratchRadius = 22;
+    const revealThreshold = 0.5;
+
+    function resizeCanvas() {
+      if (revealed) return;
+
+      const rect = canvas!.getBoundingClientRect();
+
+      if (!rect.width || !rect.height) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas!.width = Math.round(rect.width * dpr);
+      canvas!.height = Math.round(rect.height * dpr);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      drawCoating(rect.width, rect.height);
+
+      ready = true;
+    }
+
+    function drawCoating(width: number, height: number) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, width, height);
+
+      const gradient = ctx.createLinearGradient(0, 0, width, height);
+
+      gradient.addColorStop(0, '#c89b5a');
+      gradient.addColorStop(0.5, '#e6c88d');
+      gradient.addColorStop(1, '#a37130');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+
+      // Scratch texture
+      for (let i = 0; i < 160; i++) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+
+        ctx.beginPath();
+        ctx.arc(x, y, Math.random() * 1.1, 0, Math.PI * 2);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fill();
+      }
+
+      // Scratch instruction
+      ctx.fillStyle = '#651b24';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 22px "Cormorant Garamond", Georgia, serif';
+
+      ctx.fillText('SCRATCH HERE', width / 2, height / 2);
+
+      // Decorative line
+      ctx.strokeStyle = 'rgba(101,27,36,0.55)';
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      ctx.moveTo(width * 0.32, height * 0.62);
+      ctx.lineTo(width * 0.68, height * 0.62);
+      ctx.stroke();
+    }
+
+    function getPosition(event: PointerEvent) {
+      const rect = canvas!.getBoundingClientRect();
+
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      };
+    }
+
+    function erase(x: number, y: number) {
+      ctx.globalCompositeOperation = 'destination-out';
+
+      ctx.beginPath();
+      ctx.arc(x, y, scratchRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function eraseLine(
+      x1: number,
+      y1: number,
+      x2: number,
+      y2: number
+    ) {
+      ctx.globalCompositeOperation = 'destination-out';
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+
+      ctx.lineWidth = scratchRadius * 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.stroke();
+
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function getScratchedPercentage() {
+      const imageData = ctx.getImageData(
+        0,
+        0,
+        canvas!.width,
+        canvas!.height
+      );
+
+      const pixels = imageData.data;
+
+      let transparentPixels = 0;
+      let totalPixels = 0;
+
+      for (let i = 3; i < pixels.length; i += 4 * 8) {
+        totalPixels++;
+
+        if (pixels[i] < 50) {
+          transparentPixels++;
+        }
+      }
+
+      return totalPixels > 0
+        ? transparentPixels / totalPixels
+        : 0;
+    }
+
+    function revealDate() {
+      if (revealed) return;
+
+      revealed = true;
+
+      canvas!.style.transition = 'opacity 500ms ease';
+      canvas!.style.opacity = '0';
+      canvas!.style.pointerEvents = 'none';
+
+      window.setTimeout(() => {
+        canvas!.style.display = 'none';
+      }, 550);
+    }
+
+    function checkReveal() {
+      if (revealed) return;
+
+      if (getScratchedPercentage() >= revealThreshold) {
+        revealDate();
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      if (!ready || revealed) return;
+
+      isDrawing = true;
+
+      canvas!.setPointerCapture(event.pointerId);
+
+      const position = getPosition(event);
+
+      lastX = position.x;
+      lastY = position.y;
+
+      erase(lastX, lastY);
+    });
+
+    canvas.addEventListener('pointermove', (event) => {
+      if (!isDrawing || !ready || revealed) return;
+
+      const position = getPosition(event);
+
+      eraseLine(lastX, lastY, position.x, position.y);
+
+      lastX = position.x;
+      lastY = position.y;
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      if (!isDrawing) return;
+
+      isDrawing = false;
+      checkReveal();
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      isDrawing = false;
+    });
+
+    const observer = new ResizeObserver(() => {
+      if (!ready && !revealed) {
+        resizeCanvas();
+      }
+    });
+
+    observer.observe(canvas);
+
+    resizeCanvas();
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => observer.disconnect(),
+      { once: true }
+    );
+  });
+</script>

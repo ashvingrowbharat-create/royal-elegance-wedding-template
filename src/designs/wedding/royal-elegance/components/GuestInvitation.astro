@@ -1,0 +1,105 @@
+
+---
+import { weddingData } from '../data/wedding-data';
+
+interface Props {
+  data?: typeof weddingData;
+}
+
+const { data = weddingData } = Astro.props;
+const { guest, copy } = data;
+const { invitation } = copy;
+---
+
+<section
+  id="details"
+  class="guest box-border flex h-full min-h-[100svh] w-full items-center justify-center bg-transparent px-[25px] py-[28px] text-center text-[#4b281d] max-[360px]:px-[18px] max-[360px]:py-[22px]"
+  aria-labelledby="guest-heading"
+>
+  <div class="guest-content w-full max-w-[340px]">
+
+    <p
+      class="m-0 mb-[13px] font-['Hind_Vadodara',serif] text-[15px] font-semibold tracking-[1px] text-[#651b24]"
+    >
+      ॥ શુભ વિવાહ ॥
+    </p>
+
+    <h2
+      id="guest-heading"
+      class="m-0 font-['Noto_Serif',Georgia,serif] text-[29px] leading-[1.3] font-semibold tracking-normal text-[#651b24] max-[360px]:text-[26px]"
+    >
+      {invitation.heading}
+    </h2>
+
+    <div
+      class="my-[15px] mb-[21px] flex items-center justify-center gap-[10px]"
+      aria-hidden="true"
+    >
+      <span class="h-px w-[34px] bg-[#986522]"></span>
+      <span class="text-[13px] text-[#986522]">❖</span>
+      <span class="h-px w-[34px] bg-[#986522]"></span>
+    </div>
+
+    <p
+      class="m-0 font-['Noto_Serif',Georgia,serif] text-[18px] font-medium text-[#4b281d]"
+    >
+      {invitation.salutation}
+    </p>
+
+    <p
+      class="my-[3px] mb-[20px] overflow-wrap-anywhere font-['Cormorant_Garamond',Georgia,serif] text-[37px] leading-[1.2] font-semibold italic text-[#651b24] [overflow-wrap:anywhere] max-[360px]:text-[33px]"
+      data-guest-name
+      data-guest-param={guest.queryParam}
+    >
+      {guest.fallbackName}
+    </p>
+
+    <div class="w-full">
+      {invitation.body.map((paragraph: string) => (
+        <p
+          class="guest-message m-0 mb-[12px] whitespace-pre-line font-['Cormorant_Garamond',Georgia,serif] text-[21px] leading-[1.5] font-semibold italic text-[#651b24] max-[360px]:text-[19px]"
+        >
+          {paragraph}
+        </p>
+      ))}
+    </div>
+
+    <p
+      class="mt-[18px] mb-0 whitespace-pre-line font-['Cormorant_Garamond',Georgia,serif] text-[21.5px] leading-[1.4] font-semibold italic text-[#651b24]"
+    >
+      {invitation.signoff}
+    </p>
+
+    <div
+      class="mt-[12px] font-['Cormorant_Garamond',Georgia,serif] text-[27px] leading-none text-[#986522]"
+      aria-hidden="true"
+    >
+      ❧
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const MAX_LENGTH = 60;
+
+  function readGuestName(param: string): string {
+    const raw = new URLSearchParams(window.location.search).get(param) ?? '';
+
+    return raw
+      .replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, MAX_LENGTH);
+  }
+
+  function updateGuestName() {
+    document.querySelectorAll<HTMLElement>('[data-guest-name]').forEach((el) => {
+      const name = readGuestName(el.dataset.guestParam || 'guest');
+      el.textContent = name || 'Guest';
+    });
+  }
+
+  updateGuestName();
+  document.addEventListener('astro:page-load', updateGuestName);
+</script>

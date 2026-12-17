@@ -1,0 +1,80 @@
+---
+import { weddingData } from '../data/wedding-data';
+
+const footerFiles = import.meta.glob(
+  '../assets/photos/footer-swans.{png,jpg,jpeg,webp,avif}',
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }
+);
+
+const footerSwans = Object.values(footerFiles)[0] as string | undefined;
+
+const { brideName, groomName } = weddingData.couple;
+---
+
+<section
+  class="relative flex h-full w-full flex-col items-center overflow-hidden bg-[#e9c599] px-6 pt-5 pb-0 text-center"
+>
+  <!-- Text part -->
+  <div class="flex w-full flex-1 flex-col items-center justify-center gap-3">
+    <!-- Thank You Heading -->
+    <h2
+      class="reveal-up font-['Cormorant_Garamond',Georgia,serif] text-5xl font-semibold leading-tight text-[#6b1038]"
+      style="--i:0"
+    >
+      Thank You
+    </h2>
+
+    <!-- Decorative Divider -->
+    <div class="h-px w-20 bg-[#c9a24a]"></div>
+
+    <!-- Thank You Message -->
+    <p
+      class="reveal-up max-w-[300px] font-['Cormorant_Garamond',Georgia,serif] text-xl font-semibold leading-relaxed text-[#6b1038]"
+      style="--i:1"
+    >
+      We can't wait to celebrate with you.
+    </p>
+
+    <!-- Family Message -->
+    <div class="mt-2 flex flex-col items-center gap-1">
+      <p
+        class="reveal-up font-['Cormorant_Garamond',Georgia,serif] text-lg font-semibold text-[#6b1038]"
+        style="--i:2"
+      >
+        With love,
+      </p>
+
+      <p
+        class="reveal-up max-w-[300px] font-['Cormorant_Garamond',Georgia,serif] text-lg font-semibold leading-relaxed text-[#6b1038]"
+        style="--i:3"
+      >
+        The Bride's Family &amp; The Groom's Family
+      </p>
+    </div>
+
+    <!-- Couple Names -->
+    <h3
+      class="reveal-up mt-2 font-['Cormorant_Garamond',Georgia,serif] text-4xl font-semibold leading-tight text-[#6b1038]"
+      style="--i:4"
+    >
+      {brideName} &amp; {groomName}
+    </h3>
+  </div>
+
+  <!-- Footer Swans Image: sauthi niche -->
+  {footerSwans && (
+    <div class="mt-auto flex w-full shrink-0 items-end justify-center">
+      <img
+        src={footerSwans}
+        alt=""
+        aria-hidden="true"
+        class="block h-auto w-[115%] max-w-none object-contain"
+        draggable="false"
+      />
+    </div>
+  )}
+</section>

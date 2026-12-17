@@ -1,0 +1,315 @@
+---
+import peacokeArch from '../assets/photos/peacock-arch.webp';
+import couples from '../assets/photos/couples.png';
+
+interface Props {
+  images: string[];
+  title?: string;
+  subtitle?: string;
+}
+
+const {
+  images,
+  title = 'Our Memories',
+  subtitle = 'Together, Forever',
+} = Astro.props;
+
+const headingClass = "font-['Cormorant_Garamond',Georgia,serif] font-semibold text-[#6b1038]";
+const subtitleClass = "font-['Cormorant_Garamond',Georgia,serif] font-semibold text-[#5f6b4a]";
+---
+
+<section
+  data-photo-stack
+  class="relative flex h-full w-full flex-col items-center justify-start gap-0 overflow-hidden px-6 pt-[32%] pb-2 text-center"
+>
+    <!-- Heading -->
+  <h2 class={`reveal-up ${headingClass} text-4xl leading-tight`} style="--i:0">
+    {title}
+  </h2>
+
+  <p class={`reveal-up ${subtitleClass} text-lg`} style="--i:1">
+    {subtitle}
+  </p>
+  <!-- Peacock arch + photos -->
+  <div
+    data-stack-area
+    class="relative mt-3 w-fit max-w-full shrink-0 cursor-pointer select-none touch-pan-y"
+  >
+    <!-- Photos: masked to the exact inside shape of the arch -->
+    <div
+      data-stack-mask
+      class="absolute inset-0 z-10 opacity-0 transition-opacity duration-300"
+    >
+      {images.map((src: string, i: number) => (
+        <div
+          data-stack-card
+          class="absolute inset-0 opacity-0 transition-opacity duration-500 ease-in-out"
+        >
+          <img
+            src={src}
+            alt={`Couple photo ${i + 1}`}
+            class="h-full w-full object-cover object-top"
+            draggable="false"
+          />
+        </div>
+      ))}
+    </div>
+
+    <!-- Peacock arch outline -->
+    <img
+      data-stack-arch
+      src={peacokeArch.src}
+      alt=""
+      aria-hidden="true"
+      class="pointer-events-none relative z-20 block h-[36svh] max-h-none w-auto max-w-none shrink-0"
+      draggable="false"
+    />
+  </div>
+
+  <!-- Photo indicators -->
+  <div class="mt-2 flex shrink-0 items-center justify-center gap-2">
+    {images.map(() => (
+      <span
+        data-stack-dot
+        class="h-2 w-2 rounded-full bg-[#c9a24a]/40 transition-all duration-300"
+      />
+    ))}
+  </div>
+
+  <!-- Couples names: reveal once and stay visible -->
+  <img
+    data-couples
+    src={couples.src}
+    alt="Couple"
+    class="mt-2 h-auto w-[55%] max-w-[160px] shrink-0 translate-x-0 object-contain opacity-0 [clip-path:inset(0_100%_0_0)] transition-[clip-path,opacity] duration-[2600ms,800ms] ease-out [&.is-visible]:[clip-path:inset(0_0_0_0)] [&.is-visible]:opacity-100 motion-reduce:[clip-path:none] motion-reduce:transition-opacity"
+    draggable="false"
+  />
+</section>
+
+<script>
+  // Builds a mask from the arch image: the transparent area enclosed by the outline
+  async function buildArchMask(archSrc: string): Promise<string | null> {
+    const img = new Image();
+    img.src = archSrc;
+    await img.decode();
+
+    const scale = Math.min(1, 700 / img.naturalHeight);
+    const w = Math.round(img.naturalWidth * scale);
+    const h = Math.round(img.naturalHeight * scale);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+
+    // Empty = transparent pixel
+    const empty = new Uint8Array(w * h);
+
+    for (let i = 0; i < w * h; i++) {
+      empty[i] = data[i * 4 + 3] < 60 ? 1 : 0;
+    }
+
+    // Find a seed point inside the arch
+    const sy = Math.floor(h * 0.75);
+    let sx = Math.floor(w / 2);
+
+    while (sx < w && !empty[sy * w + sx]) {
+      sx++;
+    }
+
+    if (sx >= w) return null;
+
+    // Flood fill from the seed
+    const fill = new Uint8Array(w * h);
+    const stack: number[] = [sy * w + sx];
+
+    fill[sy * w + sx] = 1;
+
+    let count = 0;
+
+    while (stack.length) {
+      const p = stack.pop()!;
+      count++;
+
+      const x = p % w;
+      const y = (p - x) / w;
+
+      const neighbours = [
+        x > 0 ? p - 1 : -1,
+        x < w - 1 ? p + 1 : -1,
+        y > 0 ? p - w : -1,
+        y < h - 1 ? p + w : -1,
+      ];
+
+      for (const n of neighbours) {
+        if (n >= 0 && empty[n] && !fill[n]) {
+          fill[n] = 1;
+          stack.push(n);
+        }
+      }
+    }
+
+    // If outline has a gap the fill leaks out
+    if (count < w * h * 0.15 || count > w * h * 0.8) {
+      return null;
+    }
+
+    // Dilate by 1px so the photo tucks under the gold outline
+    const grown = new Uint8Array(fill);
+
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const p = y * w + x;
+
+        if (
+          fill[p] ||
+          fill[p - 1] ||
+          fill[p + 1] ||
+          fill[p - w] ||
+          fill[p + w]
+        ) {
+          grown[p] = 1;
+        }
+      }
+    }
+
+    const out = ctx.createImageData(w, h);
+
+    for (let i = 0; i < w * h; i++) {
+      out.data[i * 4 + 3] = grown[i] ? 255 : 0;
+    }
+
+    ctx.putImageData(out, 0, 0);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-photo-stack]').forEach((root) => {
+    const area = root.querySelector<HTMLElement>('[data-stack-area]');
+    const maskEl = root.querySelector<HTMLElement>('[data-stack-mask]');
+    const archEl = root.querySelector<HTMLImageElement>('[data-stack-arch]');
+    const couplesEl = root.querySelector<HTMLElement>('[data-couples]');
+
+    const cards = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-stack-card]')
+    );
+
+    const dots = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-stack-dot]')
+    );
+
+    // Couples names: reveal only once and never hide again
+    if (couplesEl) {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            window.setTimeout(() => {
+              couplesEl.classList.add('is-visible');
+              observer.disconnect();
+            }, 400);
+          }
+        },
+        { threshold: 0.1 }
+      );
+
+      observer.observe(root);
+    }
+
+    if (!area || cards.length === 0) return;
+
+    // Apply arch-shaped mask
+    if (maskEl && archEl) {
+      buildArchMask(archEl.currentSrc || archEl.src)
+        .then((maskUrl) => {
+          if (maskUrl) {
+            const m = `url(${maskUrl})`;
+
+            maskEl.style.maskImage = m;
+            maskEl.style.webkitMaskImage = m;
+
+            maskEl.style.maskSize = '100% 100%';
+            maskEl.style.webkitMaskSize = '100% 100%';
+
+            maskEl.style.maskRepeat = 'no-repeat';
+            maskEl.style.webkitMaskRepeat = 'no-repeat';
+          } else {
+            maskEl.style.clipPath =
+              'inset(32% 4% 3% 4% round 0 0 6% 6%)';
+          }
+
+          maskEl.style.opacity = '1';
+        })
+        .catch(() => {
+          maskEl.style.clipPath =
+            'inset(32% 4% 3% 4% round 0 0 6% 6%)';
+
+          maskEl.style.opacity = '1';
+        });
+    }
+
+    const total = cards.length;
+
+    let current = 0;
+    let startX = 0;
+    let startY = 0;
+    let pointerDown = false;
+
+    function render() {
+      cards.forEach((card, i) => {
+        const active = i === current;
+
+        card.style.opacity = active ? '1' : '0';
+        card.style.zIndex = active ? '2' : '1';
+      });
+
+      dots.forEach((dot, i) => {
+        const active = i === current;
+
+        dot.classList.toggle('w-6', active);
+        dot.classList.toggle('bg-[#6b1038]', active);
+
+        dot.classList.toggle('w-2', !active);
+        dot.classList.toggle('bg-[#c9a24a]/40', !active);
+      });
+    }
+
+    function go(step: number) {
+      if (total <= 1) return;
+
+      current = (current + step + total) % total;
+      render();
+    }
+
+    area.addEventListener('pointerdown', (event) => {
+      pointerDown = true;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+
+    area.addEventListener('pointerup', (event) => {
+      if (!pointerDown) return;
+
+      pointerDown = false;
+
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        go(dx < 0 ? 1 : -1);
+      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        go(1);
+      }
+    });
+
+    area.addEventListener('pointercancel', () => {
+      pointerDown = false;
+    });
+
+    render();
+  });
+</script>
