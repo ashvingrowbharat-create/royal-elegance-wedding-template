@@ -2,7 +2,7 @@
 export const weddingData = {
   couple: {
     groomName: 'Aarav',
-    brideName: 'Mira',
+    brideName: 'Sunena',
     monogram: 'AS',
   },
 
@@ -28,7 +28,7 @@ export const weddingData = {
   'Join us as we celebrate our \nspecial day.',
   'Your presence and blessings\n mean the world to us.',
 ],
-      signoff: 'With love, \nAarav & Mira',
+      signoff: 'With love, \nAarav & Sunena',
     },
   },
 };
